@@ -371,8 +371,7 @@ function switchTab(i){
  document.querySelector('nav').innerHTML=roles.map((r,j)=>'<button class="'+(i===j?'active':'')+'" onclick="switchTab('+j+')">'+r+'管理</button>').join('')
  const audit=['更新人','更新时间','创建时间','操作']
  if(isGroup)headers=['组ID','组名',...audit]
- else if(tab<4)headers=['序号',role+'ID',role+'工号',role+'姓名',role+'笔名',role+'所在组',...audit]
- else headers=['序号',role+'ID',role+'姓名',role+'笔名',role+'所在组','创建时间','邀请码','操作']
+ else headers=['序号',role+'ID',role+'工号',role+'姓名',role+'笔名',role+'所在组',...(tab===4?['创建时间','邀请码','操作']:audit)]
  el('fields').innerHTML=field(role+'ID','id')+field(isGroup?'组名':role+'姓名','name')+(isGroup?'':field(role+'笔名','pen')+field('所在组','group','',[['','全部'],...choices()]))
  el('actions').innerHTML='<button onclick="edit()">＋ 新增'+role+'</button>'
  el('actions').innerHTML+='<button class="light" onclick="batch(1)">批量添加</button><button class="light" onclick="batch(2)">批量修改</button>'
@@ -398,8 +397,7 @@ function render(){
  const handover=isGroup?'':'<button onclick="personAction('+p.id+')">交接</button> '
  const buttons=handover+editButton+' '+removeButton
  if(isGroup)return line([p.id,esc(p.name),...audit,buttons],'td')
- const identity=tab===4?[esc(p.name)]:[esc(p.staff),esc(p.name)]
- return line([start+i+1,p.id,...identity,esc(p.pen),esc(groupName(p.group)),...(tab===4?[p.time,p.code]:audit),buttons],'td')
+ return line([start+i+1,p.id,esc(p.staff),esc(p.name),esc(p.pen),esc(groupName(p.group)),...(tab===4?[p.time,p.code]:audit),buttons],'td')
  }).join('')||'<tr><td colspan="'+headers.length+'">暂无数据</td></tr>')+'</tbody></table>'
  el('pages').innerHTML='共 '+list.length+' 条　<button '+(page===1?'disabled':'')+' onclick="page--;render()">上一页</button> '+page+' / '+max+' <button '+(page===max?'disabled':'')+' onclick="page++;render()">下一页</button>'
 }
@@ -425,7 +423,7 @@ function newRecord(data){
 function columnsFor(update){
  const cols=update?{id:role+'ID'}:{}
  if(isGroup)return {...cols,name:'组名'}
- if(tab<4)cols.staff=role+'工号'
+ cols.staff=role+'工号'
  return {...cols,name:role+'姓名',pen:role+'笔名',group:'所在组'}
 }
 function downloadTemplate(update){
@@ -460,7 +458,7 @@ function batch(mode){
    const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',blankrows:true,raw:false})
    const cols=columnsFor(update),keys=Object.keys(cols)
    if(!matrix.length||Object.values(cols).some((v,i)=>matrix[0][i]!==v))throw Error('表头不匹配，请下载当前列表对应的模板。')
-   const errors=[],changes=[],ids=new Set(),unique=isGroup?'name':tab<4?'staff':null
+   const errors=[],changes=[],ids=new Set(),unique=isGroup?'name':'staff'
    const existing=new Map(rows().map(p=>[String(p.id),p]))
    const occupied=new Map(rows().map(p=>[p[unique],p]))
    let count=0
@@ -521,10 +519,10 @@ function markUpdated(...writers){
 function edit(id){
  const p=rows().find(x=>x.id===id)
  if(!isGroup&&!groups.length)return notice('请先在组管理中新增组')
- show((p?'编辑':'新增')+role,field(isGroup?'组名':role+'姓名','name',p?.name,null,true)+(tab<4?field(role+'工号','staff',p?.staff,null,true):'')+(isGroup?'':field(role+'笔名','pen',p?.pen,null,true)+field('所在组','group',p?.group,choices(),true)),data=>{
+ show((p?'编辑':'新增')+role,field(isGroup?'组名':role+'姓名','name',p?.name,null,true)+(!isGroup?field(role+'工号','staff',p?.staff,null,true):'')+(isGroup?'':field(role+'笔名','pen',p?.pen,null,true)+field('所在组','group',p?.group,choices(),true)),data=>{
  if(isGroup&&groups.some(g=>g!==p&&g.name===data.name))return '组名已存在'
  if(!isGroup){
- if(tab<4&&rows().some(x=>x!==p&&x.staff===data.staff))return '该工号已存在'
+ if(rows().some(x=>x!==p&&x.staff===data.staff))return '该工号已存在'
  data.group=Number(data.group)
  }
  if(tab!==4)markUpdated(data)
