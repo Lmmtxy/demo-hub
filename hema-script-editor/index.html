@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>剧本编辑管理（河马） - 内容中台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:flex;height:100vh;color:#676a6c;font:13px Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+aside{width:185px;flex:none;background:#2f4050;color:#a7b1c2;font-weight:bold;overflow:auto;scrollbar-width:none;font-size:12px}
+aside div,summary,aside a{display:block;line-height:26px;padding-left:34px;white-space:nowrap}
+aside>div,aside>details>summary{line-height:35px;padding-left:14px}
+aside section{text-align:center;background:linear-gradient(45deg,#233646 65%,#273b4c 65%);padding:4px 0 8px;color:#eee;line-height:17px}
+section b{display:block;font-size:44px;line-height:57px}section span{color:#869fb2}
+details[open]{background:#293846}aside>details{border-left:4px solid #19aa8d;min-height:calc(100% - 235px)}
+summary,aside a,button{cursor:pointer}summary::-webkit-details-marker{display:none}
+summary:after,aside>div:after{content:'‹';float:right;margin-right:12px}details[open]>summary:after{content:'⌄'}
+details[open]>summary,aside a,summary:hover{color:white}details details div,aside a{padding-left:49px}aside a{background:#213240;box-shadow:inset 3px 0 #1ab394}
+main{flex:1;min-width:0;overflow:auto}header{display:flex;align-items:center;height:35px;border-bottom:2px solid #2f4050;color:#999;font-size:12px;white-space:nowrap;overflow:hidden}
+header span,header strong{padding:0 12px;line-height:33px;border-right:1px solid #eee}header strong{background:#2f4050;color:#c1cbd9;border-radius:3px}header i{flex:1}header em{color:#ed5565;font-style:normal}
+button,input,select{font:inherit;color:inherit}button{border:0;background:#1ab394;color:white;font-weight:600;padding:0 12px;height:30px;border-radius:3px;white-space:nowrap}
+button:hover{background:#149b80}button:disabled{opacity:.45;cursor:default}header button{margin:0 6px;height:26px;font-size:15px;line-height:1}
+nav{margin:5px 5px 0;display:flex;overflow:auto;border-bottom:1px solid #e7eaec}nav button{height:37px;background:white;color:#a7b1c2;width:94px;min-width:85px;border-radius:4px 4px 0 0}nav button:hover{background:#f3f6f8;color:#159b81}nav button.active{background:#16a085;color:white}
+article{padding:14px 23px}#fields{display:flex;gap:6px 27px;flex-wrap:wrap}
+label{display:flex;align-items:center}label span{padding:0 11px;background:white;line-height:29px;border:1px solid #e5e6e7;border-right:0;border-radius:3px 0 0 3px;white-space:nowrap}
+input,select{height:31px;background:white;border:1px solid #e5e6e7;padding:0 10px;min-width:0;flex:1;outline-color:#1ab394}#fields label{width:194px}
+#query{margin-top:4px}#actions{margin:19px 0 14px;display:flex;gap:4px;align-items:center}
+#tools{position:relative;display:flex;justify-content:flex-end;margin-bottom:13px}
+.light,#pages button{background:white;color:#676a6c;border:1px solid #ccc;font-weight:400}
+.light:hover,#pages button:hover{background:#f4f5f6}#tools button{font-size:16px;padding:0 10px;margin-left:-1px}
+#columns{position:absolute;right:0;top:32px;padding:10px 16px;background:white;box-shadow:0 3px 14px #0002;line-height:26px}
+input[type=checkbox]{accent-color:#1ab394;flex:none;height:auto;margin-right:7px}
+#grid{overflow:auto;border:1px solid #ddd;border-radius:4px}table{width:100%;border-spacing:0;text-align:center;white-space:nowrap}
+th,td{height:45px;border-right:1px solid #ddd;border-bottom:1px solid #e7eaec;padding:5px 9px}
+th{height:37px;border-bottom:1px solid #ddd}tr>*:last-child{border-right:none}tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(odd){background:#f9f9f9}tbody tr:hover{background:#f0f9f7}
+td button{height:26px;padding:0 10px;font-size:12px;font-weight:400}
+#pages,footer{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:16px 0}
+dialog{border:0;padding:0;width:430px;max-width:94vw;border-radius:5px;color:inherit;box-shadow:0 10px 45px #0003}dialog::backdrop{background:#17253366}
+h3{margin:0;padding:16px 22px;border-bottom:1px solid #eee}#body{padding:8px 24px}#body label{margin:14px 0}#body span{width:96px}footer{margin:0;padding:14px 22px;border-top:1px solid #eee}
+#toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#293846;color:white;padding:11px 22px;border-radius:4px}
+@media(max-width:1050px){header span:nth-of-type(n+5){display:none}#fields{gap:6px 10px}}
+@media(max-width:750px){aside{position:fixed;inset:35px auto 0 0;z-index:2}article{padding:14px 10px}header span{display:none}#fields label{width:100%}}
+
+main{color:#405064}
+nav{margin:0 20px;gap:10px;border-color:#e4e9ef}
+nav button,nav button.active,nav button:hover{height:48px;background:white;color:#667487;border-radius:0;border-bottom:3px solid transparent;padding-top:3px;font-size:14px}
+nav button.active,nav button:hover{color:#078875;border-color:#10a58b}
+article{padding:16px 20px}
+#search{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#f6f8fa;padding:15px;border:1px solid #e9edf2;border-radius:6px}
+#fields{display:contents}
+#fields label{width:clamp(155px,15vw,208px);gap:8px}
+#fields span{padding:0;background:none;border:0}
+#fields input,#fields select{border:1px solid #d6dee6;border-radius:4px;height:33px}
+#fields :focus{outline:none;border-color:#10a58b;box-shadow:0 0 0 2px #10a58b19}
+#query,#actions,#tools,.bar{display:flex;align-items:center;gap:8px;margin:0}
+.bar{justify-content:space-between;margin:16px 0 12px}
+button{background:#0b9c84;border-radius:4px;font-weight:500}
+article button{height:33px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.light,#pages button{border-color:#d6dee6;color:#506174}
+#tools button{width:34px;padding:0}
+#columns{top:38px;border-radius:5px;z-index:1}
+#grid{border-color:#e0e6ed;border-radius:6px}
+th,td{height:44px;border-right:none;border-color:#e8edf2;font-variant-numeric:tabular-nums}
+th{background:#f2f5f8;height:42px;color:#344458}
+tbody tr:nth-child(odd){background:white}
+tbody tr:hover:nth-child(n){background:#f1fbf9}
+td:first-child{color:#8190a1}
+td button{background:none;color:#078875;padding:0 7px;font-size:13px}
+td button.delete{color:#d84d51}
+td button:hover{background:#edf2f5;text-decoration:underline}
+@media(max-width:1130px){#fields label{width:calc(33.333% - 9px)}}
+@media(max-width:850px){#fields label{width:calc(50% - 6px)}}
+@media(max-width:540px){#fields label{width:100%}nav{margin:0 10px}article{padding:12px 10px}}
+
+body{height:100dvh;overflow:hidden}
+main,article{display:flex;flex-direction:column;overflow:hidden}
+article{flex:1;min-height:0;padding-bottom:0}
+header,nav,#search,.bar,#pages{flex:none}
+#grid{flex:1;min-height:0;overscroll-behavior:contain}
+th{position:sticky;top:0;z-index:1}
+#columns{z-index:3;max-height:45dvh;overflow:auto}
+#pages{margin:0;padding:12px 0;background:white}
+@media(max-height:600px){
+ article{padding-top:6px}
+ #search{padding:6px;gap:6px}
+ .bar{margin:6px 0}
+ #pages{padding:5px 0}
+ #fields label{width:calc(50% - 4px)}
+}
+@media(max-height:480px){
+ header span,header strong{display:none}
+ header{position:absolute;right:0;z-index:1;border:0}
+ nav{margin-right:55px}
+ #search{flex-wrap:nowrap;overflow-x:auto}
+ #fields label{flex:none;width:160px}
+}
+
+#actions{overflow-x:auto;min-width:0}
+#tools{flex:none}
+#bulk{width:480px;border-radius:10px;color:#344458}
+#bulk main{display:block;padding:20px 22px 16px;line-height:1.6}
+#bulk h3{font-size:16px}
+#dropZone{position:relative;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px 12px;background:#f7fafb;border:1px dashed #afc5cb;border-radius:7px}
+#dropZone:hover,#dropZone:focus-within{border-color:#099b84;background:#f0fbf8}
+#dropZone svg,#downloads a{color:#078875}
+#dropZone input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#fileLabel{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#downloads{margin-top:10px}
+#downloads a{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+#downloads a:hover{text-decoration:underline}
+#report:not(:empty){margin-top:12px;padding:10px 12px;background:#f5f8fa;border-radius:5px}
+#bulk footer{gap:10px}
+#bulk footer button{height:33px;padding:0 16px}
+#report{white-space:pre-wrap;max-height:25vh;overflow:auto;color:#087860;overflow-wrap:anywhere}
+#report.invalid{color:#c84242}
+#bulk [hidden]{display:none}
+@media(max-width:750px){#actions button{padding:0 6px;font-size:12px}#actions{gap:4px;flex-wrap:wrap}}
+aside a{color:inherit;background:none;box-shadow:none;text-decoration:none}
+aside a:hover,aside a.current{background:#213240;color:white}
+aside a.current{box-shadow:inset 3px 0 #1ab394}
+header a{padding:0 12px;line-height:33px;border-right:1px solid #eee;text-decoration:none;color:inherit}
+header a.current{background:#2f4050;color:#e4ebf2;border-radius:3px;font-weight:bold}
+header a:not(.current):hover{color:#078875}
+nav[hidden]{display:none}
+.script-list td:last-child,.script-list th:last-child{position:sticky;right:0;background:#fff;box-shadow:-1px 0 #e3e9ee}
+.script-list th:last-child{background:#f2f5f8;z-index:2}
+.script-list tr:hover td:last-child{background:#f1fbf9}
+.script-list td{height:52px;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.script-list td:nth-child(3){font-weight:600;color:#283c50}
+.source{display:inline-block;font-size:11px;line-height:19px;padding:0 5px;border-radius:4px;background:#fff2df;color:#985813;margin-left:5px;vertical-align:1px}
+.source.external{background:#eff0ff;color:#5654b7}
+article[hidden],#workPage[hidden]{display:none}
+#workPage{min-height:0;flex:1;display:flex;flex-direction:column;color:#676a6c}
+#workForm{display:flex;flex-direction:column;flex:1;min-height:0}
+.workHead{display:flex;align-items:center;gap:12px;padding:0 16px;height:38px;flex:none;background:#fafafa;border-bottom:1px solid #e7eaec}
+.workHead h2{font-size:13px;font-weight:400;margin:0}
+#workId,.personInfo{color:#738296;font-size:12px}
+#workPage .closeBtn{font-size:21px;margin-left:auto;color:#667487;background:none;padding:0 5px}
+#workPage .closeBtn:hover{color:#0b917c}
+.workContent{overflow:auto;padding:0 16px 18px;--label:170px;--gap:16px;--field-width:440px}
+.workPanel h4{font-size:20px;font-weight:500;margin:8px 0 4px}
+.workLine,.teamRow{display:grid;grid-template-columns:var(--label) minmax(0,var(--field-width));align-items:center;gap:var(--gap);margin-bottom:13px;min-height:30px}
+#teamRows .teamRow{grid-template-columns:var(--label) minmax(0,var(--field-width)) 60px;column-gap:var(--gap)}
+.workLine>label,.workLine>.roleTitle,.teamRow>.roleTitle{text-align:right;justify-content:flex-end;font-weight:600}
+#workPage .workLine>input:is([type=number],[type=datetime-local],#contract,#dramaId,#bookId){max-width:240px}
+#workPage input:not([type=radio]),#workPage select,.pickButton{width:100%;height:31px;padding:0 10px;border:1px solid #e1e5e9;border-radius:1px;background:white;color:#515b65;outline:0}
+#workPage .workLine>select{max-width:240px;border-color:#cdd1d5;border-radius:3px}
+#workPage input:disabled{background:#eee}
+#workPage input:not([type=radio]):focus,#workPage select:focus,.pickButton:focus-visible,.pickButton:hover,.pickButton[aria-expanded=true]{background:white;border-color:#0fa089;box-shadow:0 0 0 2px #0fa08912}
+#workPage input::placeholder,.placeholder{color:#949ba4}
+.required:before{content:'*';color:#db5151;margin-right:4px}
+.teamKinds{display:flex;align-items:center;gap:15px;flex-wrap:wrap;min-height:27px}
+.teamKinds label{cursor:pointer;gap:5px;white-space:nowrap}
+.teamKinds input{accent-color:#099681;height:auto;flex:none;margin:0}
+.pickButton,.personEntry{display:flex;align-items:center;gap:8px;min-width:0}
+.pickButton{font-weight:400;text-align:left}
+.pickButton:after{content:'';width:6px;height:6px;border:solid #8492a5;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 3px 4px 4px;flex:none}
+.pickButton span,.pickButton small,.candidate span,.candidate small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pickButton span,.candidate span{flex:1}
+.pickButton small{max-width:54%}
+.personEntry select{flex:0 0 108px}
+#workPage .textAction{background:none;color:#078875;padding:0;font-size:13px}
+#workPage .textAction:hover{text-decoration:underline}
+#workPage footer{gap:10px;padding:10px 18px;border-top:1px solid #e5eaf0}
+#workPage footer button{height:34px;padding:0 20px}
+#workError{margin-right:auto;color:#c84242}
+#picker{position:fixed;z-index:5;inset:auto;margin:0;background:white;padding:0;border:1px solid #dbe4ec;border-radius:8px;box-shadow:0 8px 28px #172c4724;color:#304358;overflow:hidden}
+#picker:not([hidden]){display:flex;flex-direction:column}
+#picker .lookup{padding:10px;flex:none}
+#candidates{overflow:auto;overscroll-behavior:contain;min-height:0;padding:0 5px}
+.candidate{display:flex;align-items:center;gap:12px;border-radius:4px;padding:10px;cursor:pointer}
+.candidate small{max-width:68%}
+.candidate.active{background:#e9f8f4;color:#087762}
+.candidate[aria-selected=true] span:before{content:'✓ ';color:#099681}
+#candidates p{margin:10px;text-align:center;color:#758497}
+#workPage #manualShortcut{border-radius:0;border-top:1px solid #e7edf2;background:#f8fbfc;text-align:left;overflow:hidden;text-overflow:ellipsis;padding:0 14px;flex:none;height:39px}
+@media(max-width:950px){
+ .workContent{--label:145px;--gap:12px}
+}
+@media(max-width:600px){
+ .workContent{--label:1fr;--gap:6px;padding:0 12px}
+ .workPanel h4{font-size:17px;margin:14px 0}
+ .workLine>label,.workLine>.roleTitle,.teamRow>.roleTitle{text-align:left;justify-content:flex-start}
+ .teamRow,#teamRows .teamRow{grid-template-columns:1fr auto;gap:5px;margin:12px 0}
+ .teamRow .textAction{grid-row:1;grid-column:2;height:24px}
+ .personEntry,.teamKinds{grid-column:1/-1}
+ .teamKinds{gap:9px}
+ header a{padding:0 6px}
+ #workId{font-size:11px}
+}
+</style>
+<aside>
+<section><b>🦊</b>演示账号<br><span>模拟管理员 ▾</span></section>
+<div>♟　系统管理</div><div>▤　决策中台</div><div>　 提审台</div><div>　 合同管理</div>
+<details open><summary>▤　内容中台</summary>
+<div>原始书库</div><div>互动短剧</div><div>分类管理</div>
+<details open><summary>剧本管理</summary>
+<div>剧本审核</div><a href="#scripts">剧本列表（河马）</a>
+<a href="#people">剧本编辑管理（河马）</a>
+<div>剧本作者管理</div><div>剧本编辑管理</div><div>编剧白名单</div><div>剧本列表</div></details>
+<br><div>CP配置</div><div>浏览书籍</div><div>错乱待修</div><div>短剧预约配置</div><div>章节重复告警</div><div>短剧排查</div><div>书籍目录对比</div><div>用户配置管理</div><div>用户分层策略</div><div>自定义转码管理</div>
+</details></aside>
+<main>
+<header><button aria-label="切换侧栏" onclick="side.hidden=!side.hidden">☰</button><span>◀◀</span><span>剧本列表 ⊗</span><a href="#scripts">剧本列表（河马） ⊗</a><span>编剧白名单 ⊗</span><a href="#people">剧本编辑管理（河马） ⊗</a><span>剧本作者管理 ⊗</span><i></i><span>▶▶</span><span>▤ 批量上传任务(<em>0</em>)</span><span>☁ 下载中心</span><span>♣ 技术反馈</span><span>▤ 主题</span><span>关闭操作 ▾</span><span>⇥ 退出</span></header>
+<nav></nav>
+<article>
+<form id="search"><div id="fields"></div><div id="query"><button><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="6.5" cy="6.5" r="5"/><path d="M10 10L15 15"/></svg>搜索</button> <button class="light" type="button" onclick="switchTab(tab)">清空搜索</button></div></form>
+<div class="bar"><div id="actions"></div>
+<div id="tools"><button class="light" title="刷新" onclick="render();notice('已刷新')">⟳</button><button class="light" title="显示列" onclick="el('columns').hidden=!el('columns').hidden">☷ ▾</button><div id="columns" hidden></div></div>
+</div><div id="grid"></div><div id="pages"></div>
+</article>
+<div hidden id="workPage" aria-labelledby="workTitle">
+<form id="workForm">
+<div class="workHead"><h2 id="workTitle"></h2><span id="workId"></span><button class="closeBtn" type="button" aria-label="关闭" onclick="closeWork()">×</button></div>
+<div class="workContent">
+<div class="workPanel">
+<h4>基础信息</h4>
+<div class="workLine"><label class="required" for="scriptName">剧本名称</label><input id="scriptName" name="title" maxlength="60" required placeholder="请输入剧本名称"></div>
+<div class="workLine"><label for="leads">剧本主角名</label><input id="leads" name="leads" placeholder="请输入剧本主角名，多个主角名用逗号隔开"></div>
+<div class="workLine"><label for="alias">剧本别名</label><input id="alias" name="alias" placeholder="请输入剧本别名"></div>
+<div class="workLine"><label class="required" for="cp">剧本CP</label><select id="cp" name="cp" required><option>示例版权方01</option><option>示例版权方02</option><option>示例版权方03</option></select></div>
+<div class="workLine"><label for="dramaId">短剧ID</label><input id="dramaId" name="dramaId" disabled placeholder="请输入剧本关联短剧ID"></div>
+<div class="workLine"><label for="contract">合同编号</label><input id="contract" name="contract" placeholder="请输入合同编号"></div>
+<div class="workLine"><div class="roleTitle required">剧本类型</div><div class="teamKinds">
+<label><input type="radio" name="kind" value="原创剧本" checked>原创剧本</label>
+<label><input type="radio" name="kind" value="改编小说">改编小说</label>
+<label><input type="radio" name="kind" value="改编原创剧本">改编原创剧本</label>
+</div></div>
+<div id="sourceWork" hidden>
+<div class="workLine"><label for="bookId">改编书籍ID</label><input id="bookId" name="bookId"></div>
+<div class="workLine"><label class="required" for="bookName">改编书名称</label><input id="bookName" name="bookName" required></div>
+<div class="workLine"><label class="required" for="bookAuthor">改编书作者</label><input id="bookAuthor" name="bookAuthor" required></div>
+<div class="workLine"><label class="required" for="bookCp">改编书CP名称</label><input id="bookCp" name="bookCp" required></div>
+<div class="workLine"><label for="adaptCp">改编CP</label><select id="adaptCp" name="adaptCp"><option>示例改编方01</option><option>示例改编方02</option></select></div>
+</div>
+<div class="workLine"><label class="required" for="category">主分类</label><select name="category" id="category" required><option>都市情感</option><option>悬疑推理</option><option>古装传奇</option><option>家庭喜剧</option></select></div>
+<div class="workLine"><div class="roleTitle required">剧本制作类型</div><div class="teamKinds">
+<label><input type="radio" name="production" value="AI仿真人">AI仿真人</label>
+<label><input type="radio" name="production" value="3D漫">3D漫</label>
+<label><input type="radio" name="production" value="2D漫">2D漫</label>
+<label><input type="radio" name="production" value="真人剧" checked>真人剧</label>
+</div></div>
+<div class="workLine"><div class="roleTitle required">剧本评级</div><div class="teamKinds">
+<label><input type="radio" name="grade" value="S+">S+</label>
+<label><input type="radio" name="grade" value="S">S</label>
+<label><input type="radio" name="grade" value="A+">A+</label>
+<label><input type="radio" name="grade" value="A" checked>A</label>
+<label><input type="radio" name="grade" value="B">B</label>
+</div></div>
+<div class="workLine"><label class="required" for="episodes">完本集数</label><input id="episodes" name="episodes" type="number" min="1" required></div>
+<div class="workLine"><label for="days">剧本制作周期（天）</label><input id="days" name="days" type="number" min="1"></div>
+<div class="workLine"><label for="approval">安审通过时间</label><input id="approval" name="approval" type="datetime-local"></div>
+<div class="workLine"><label for="review">安审总编意见</label><input id="review" name="review" placeholder="请输入安审总编意见"></div>
+</div>
+<div class="workPanel">
+<h4>创作团队</h4>
+<div class="teamRow"><div class="roleTitle required">编剧类型</div><div class="teamKinds">
+<label><input type="radio" name="writerKind" value="内部编剧" checked>内部编剧</label>
+<label><input type="radio" name="writerKind" value="外部编剧">外部编剧</label>
+<label><input type="radio" name="writerKind" value="外部投资团队">外部投资团队</label>
+</div></div>
+<div id="teamRows"></div>
+</div>
+<div class="workPanel">
+<h4>其他信息</h4>
+<div class="workLine"><label for="note">备注</label><input name="note" id="note" placeholder="请输入备注" maxlength="120"></div>
+</div>
+</div>
+<footer><div id="workError" role="alert"></div><button type="button" class="light" onclick="closeWork()">取消</button><button>保存</button></footer>
+</form>
+<div id="picker" hidden>
+<div class="lookup"><input id="lookup" role="combobox" aria-controls="candidates" aria-autocomplete="list" aria-expanded="true" autocomplete="off" maxlength="30"></div>
+<div id="candidates" role="listbox"></div>
+<button id="manualShortcut" class="textAction" type="button"></button>
+</div>
+</div>
+</main>
+<dialog><form id="editor"><h3></h3><div id="body"></div><footer><button type="button" class="light" onclick="modal.close()">取消</button><button>确定</button></footer></form></dialog>
+<div id="toast" hidden></div>
+<dialog id="bulk">
+<h3 id="bulkTitle"></h3>
+<main>
+<label id="dropZone">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+<b id="fileLabel"></b>
+<input id="upload" type="file" aria-label="选择 Excel 文件" accept=".xlsx">
+</label>
+<div id="downloads"><a href="#" id="templateLink"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span id="templateName"></span></a></div>
+<div id="report" role="status"></div>
+</main>
+<footer><button class="light" onclick="el('bulk').close()">取消</button><button id="applyBatch" disabled>确认导入</button></footer>
+</dialog>
+
+<script src="xlsx.full.min.js"></script>
+<script>
+const el=id=>document.getElementById(id), side=document.querySelector('aside'),modal=document.querySelector('dialog')
+matchMedia('(max-width:750px)').addEventListener('change',event=>{side.hidden=event.matches})
+const roles=['编剧','责编','主编','总编','负责人','组']
+const operator='演示账号'
+const mockDate=i=>new Date(Date.UTC(2025,8,28-i,9+i%8,13+i%45,8+i%50)).toISOString().slice(0,19).replace('T',' ')
+const mockAudit=i=>({updatedBy:'模拟用户'+(i%4+1),updatedAt:mockDate(i),time:mockDate(i+7)})
+const groups=Array.from({length:18},(_,i)=>({
+ id:81001+i,name:'示例'+String(i+1).padStart(2,'0')+'组',...mockAudit(i)
+}))
+const people=roles.slice(0,5).map((role,r)=>Array.from({length:[37,32,26,21,19][r]},(_,i)=>{
+ const num=String(i+1).padStart(2,'0')
+ const key=String.fromCharCode(65+r)+num
+ return {
+  id:910001+r*1000+i,name:'模拟'+role+num,staff:'T-'+key,
+  pen:'笔名'+key,group:groups[i%groups.length].id,code:'TEST'+key,...mockAudit(i+r)
+ }
+}))
+let tab,role,isGroup,headers,filters,page,hidden,timer,next=960000
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const rows=()=>isGroup?groups:people[tab]
+const members=id=>people.flat().filter(p=>p.group===id)
+const groupName=id=>groups.find(g=>g.id===id)?.name||'未分组'
+function notice(msg){clearTimeout(timer);el('toast').textContent=msg;el('toast').hidden=false;timer=setTimeout(()=>el('toast').hidden=true,2000)}
+function field(title,key,value='',options=null,required=false){
+ const attrs=' name="'+key+'" '+(required?'required':'')
+ return '<label><span>'+title+'</span>'+(options?'<select'+attrs+'>'+options.map(([k,v])=>'<option value="'+k+'" '+(value==k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':'<input maxlength="30" '+attrs+' value="'+esc(value)+'">')+'</label>'
+}
+const choices=()=>groups.map(g=>[g.id,g.name])
+function switchTab(i){
+ if(innerWidth<=750)side.hidden=true
+ if(tab!==i)hidden=new Set()
+ tab=i;role=roles[i];isGroup=i===5;filters={};page=1
+ const scriptPage=i===6
+ document.querySelectorAll('aside a,header a').forEach(a=>a.classList.toggle('current',a.hash===(scriptPage?'#scripts':'#people')))
+ document.title=(scriptPage?'剧本列表':'剧本编辑管理')+'（河马） - 内容中台'
+ el('grid').classList.toggle('script-list',scriptPage)
+ document.querySelector('nav').hidden=scriptPage
+ if(scriptPage){
+  headers=['序号','剧本ID','剧本名称','主分类','剧本评级','完本集数',...teamOrder.map(r=>roles[r]),'编剧类型','更新时间','操作']
+  el('fields').innerHTML=field('剧本名称','title')+field('剧本ID','id')+field('团队成员','member')+field('人员来源','source','',[['','全部'],['manual','手动录入'],...manualTypes.map(t=>[t,t])])
+  el('actions').innerHTML='<button onclick="editWork()">＋ 新增剧本</button>'
+ }else{
+ document.querySelector('nav').innerHTML=roles.map((r,j)=>'<button class="'+(i===j?'active':'')+'" onclick="switchTab('+j+')">'+r+'管理</button>').join('')
+ const audit=['更新人','更新时间','创建时间','操作']
+ if(isGroup)headers=['组ID','组名',...audit]
+ else if(tab<4)headers=['序号',role+'ID',role+'工号',role+'姓名',role+'笔名',role+'所在组',...audit]
+ else headers=['序号',role+'ID',role+'姓名',role+'笔名',role+'所在组','创建时间','邀请码','操作']
+ el('fields').innerHTML=field(role+'ID','id')+field(isGroup?'组名':role+'姓名','name')+(isGroup?'':field(role+'笔名','pen')+field('所在组','group','',[['','全部'],...choices()]))
+ el('actions').innerHTML='<button onclick="edit()">＋ 新增'+role+'</button>'+(tab!==4?'':'<button class="light" onclick="transfer()">⇄ 转组</button>')
+ el('actions').innerHTML+='<button class="light" onclick="batch(1)">批量添加</button><button class="light" onclick="batch(2)">批量修改</button>'
+ }
+ el('columns').hidden=true
+ el('columns').innerHTML=headers.slice(1,-1).map((h,j)=>'<label><input type="checkbox" '+(hidden.has(j+1)?'':'checked')+' onchange="this.checked?hidden.delete('+(j+1)+'):hidden.add('+(j+1)+');render()">'+h+'</label>').join('')
+ render()
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#tools'))el('columns').hidden=true})
+el('search').onsubmit=e=>{e.preventDefault();filters=Object.fromEntries(new FormData(e.target));page=1;render()}
+const filteredRows=()=>rows().filter(p=>Object.entries(filters).every(([k,v])=>!v.trim()||(k==='group'?String(p.group)===v:String(p[k]).includes(v.trim()))))
+function render(){
+ el('grid').scrollTo(0,0)
+ const list=tab===6?filteredWorks():filteredRows()
+ const max=Math.max(1,Math.ceil(list.length/15));page=Math.min(page,max)
+ const line=(values,t)=>'<tr>'+values.map((v,i)=>hidden.has(i)?'':'<'+t+'>'+v+'</'+t+'>').join('')+'</tr>'
+ const start=(page-1)*15
+ el('grid').innerHTML='<table><thead>'+line(headers,'th')+'</thead><tbody>'+(list.slice(start,start+15).map((p,i)=>{
+ if(tab===6)return line(workRow(p,start+i+1),'td')
+ const editButton='<button onclick="edit('+p.id+')">'+(tab===4?'编辑个人信息':'编辑')+'</button>'
+ const removeButton='<button class="delete" onclick="removeRow('+p.id+')">删除</button>'
+ const audit=[esc(p.updatedBy),p.updatedAt,p.time]
+ if(isGroup)return line([p.id,esc(p.name),...audit,editButton+' '+removeButton],'td')
+ const primary='<button onclick="view('+p.id+')">'+(tab===4?'转组':'交接')+'</button>'
+ const identity=tab===4?[esc(p.name)]:[esc(p.staff),esc(p.name)]
+ const buttons=tab===4?[primary,removeButton,editButton]:[primary,editButton,removeButton]
+ return line([start+i+1,p.id,...identity,esc(p.pen),esc(groupName(p.group)),...(tab===4?[p.time,p.code]:audit),buttons.join(' ')],'td')
+ }).join('')||'<tr><td colspan="'+headers.length+'">暂无数据</td></tr>')+'</tbody></table>'
+ el('pages').innerHTML='共 '+list.length+' 条　<button '+(page===1?'disabled':'')+' onclick="page--;render()">上一页</button> '+page+' / '+max+' <button '+(page===max?'disabled':'')+' onclick="page++;render()">下一页</button>'
+}
+function show(title,html,save){
+ document.querySelector('h3').textContent=title
+ el('body').innerHTML=html+'<div id="error" style="color:#ed5565"></div>'
+ el('editor').querySelector('footer button').hidden=!save
+ el('editor').onsubmit=e=>{
+ e.preventDefault()
+ if(save){
+ const data=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]))
+ const err=Object.values(data).includes('')?'请填写完整信息':save(data)
+ if(err){el('error').textContent=err;return}
+ switchTab(tab);notice('操作成功')
+ }
+ modal.close()
+ }
+ modal.showModal()
+}
+function newRecord(data){
+ return {...data,id:++next,time:data.updatedAt||new Date().toLocaleString('sv-SE'),code:'TEST'+next.toString(36).toUpperCase()}
+}
+function columnsFor(update){
+ const cols=update?{id:role+'ID'}:{}
+ if(isGroup)return {...cols,name:'组名'}
+ if(tab<4)cols.staff=role+'工号'
+ return {...cols,name:role+'姓名',pen:role+'笔名',group:'所在组'}
+}
+function downloadTemplate(update){
+ const cols=columnsFor(update),book=XLSX.utils.book_new()
+ const data=update?filteredRows().map(row=>Object.keys(cols).map(k=>k==='group'?groupName(row.group):String(row[k]))):[]
+ const sheet=XLSX.utils.aoa_to_sheet([Object.values(cols),...data])
+ sheet['!cols']=Object.keys(cols).map(()=>({wch:22}))
+ XLSX.utils.book_append_sheet(book,sheet,'导入数据')
+ if(!isGroup)XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['可选组名'],...groups.map(g=>[g.name])]),'组名参考')
+ XLSX.writeFile(book,role+'批量'+(update?'修改':'添加')+'模板.xlsx')
+}
+function batch(mode){
+ const update=mode===2,dialog=el('bulk'),file=el('upload'),confirm=el('applyBatch'),report=el('report')
+ const action=update?'修改':'添加'
+ el('bulkTitle').textContent='批量'+action+role
+ el('templateName').textContent='下载'+action+'模板'
+ el('templateLink').onclick=e=>{e.preventDefault();downloadTemplate(update)}
+ const prompt='点击选择或拖入 .xlsx 文件'
+ el('fileLabel').textContent=prompt
+ file.value='';confirm.disabled=true;confirm.onclick=null;report.textContent=''
+ file.onchange=async()=>{
+  const selected=file.files[0]
+  el('fileLabel').textContent=selected?.name||prompt
+  confirm.disabled=true;confirm.onclick=null;report.className='';report.textContent=''
+  if(!selected)return
+  try{
+   if(!/\.xlsx$/i.test(selected.name))throw Error('请选择 .xlsx 文件')
+   const bytes=await selected.arrayBuffer()
+   if(file.files[0]!==selected||!dialog.open)return
+   const book=XLSX.read(bytes,{type:'array',sheets:0})
+   const sheet=book.Sheets[book.SheetNames[0]]
+   const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',blankrows:true,raw:false})
+   const cols=columnsFor(update),keys=Object.keys(cols)
+   if(!matrix.length||Object.values(cols).some((v,i)=>matrix[0][i]!==v))throw Error('表头不匹配，请下载当前列表对应的模板。')
+   const errors=[],changes=[],ids=new Set(),unique=isGroup?'name':tab<4?'staff':null
+   const existing=new Map(rows().map(p=>[String(p.id),p]))
+   const occupied=new Map(rows().map(p=>[p[unique],p]))
+   let count=0
+   matrix.slice(1).forEach((row,index)=>{
+    const cells=row.map(v=>String(v).trim())
+    if(!cells.some(Boolean))return
+    count++
+    const fail=msg=>errors.push('第 '+(index+2)+' 行 · '+msg)
+    if(cells.slice(keys.length).some(Boolean))return fail('存在模板外的数据列')
+    const data=Object.fromEntries(keys.map((k,i)=>[k,cells[i]]))
+    for(const k of keys){
+     if(!data[k])return fail(cols[k]+'不能为空')
+     if(data[k].length>30)return fail(cols[k]+'不能超过 30 个字符')
+    }
+    const old=update?existing.get(data.id):null
+    if(update){
+     if(!old)return fail('ID 不存在')
+     if(ids.has(data.id))return fail('ID 重复')
+     ids.add(data.id);delete data.id
+    }
+    if(unique){
+     if(occupied.has(data[unique])&&occupied.get(data[unique])!==old)return fail(cols[unique]+'重复')
+     occupied.set(data[unique],old||data)
+    }
+    if(!isGroup){
+     const group=groups.find(g=>g.name===data.group)
+     if(!group)return fail('所在组不存在')
+     data.group=group.id
+    }
+    if(!old||Object.keys(data).some(k=>data[k]!==old[k]))changes.push({old,data})
+   })
+   if(errors.length)throw Error(errors.join('\n'))
+   if(!count)throw Error('模板中没有数据，请填写后上传。')
+   if(!changes.length){report.textContent='没有需要修改的记录。';return}
+   report.textContent='校验通过，共 '+count+' 行，待'+(update?'修改':'添加')+' '+changes.length+' 条。\n'+changes.slice(0,5).map(({old,data})=>(old?old.id+' · ':'')+data.name).join('\n')+(changes.length>5?'\n…':'')
+   confirm.disabled=false
+   confirm.onclick=()=>{
+    const added=[]
+    for(const {old,data} of changes){
+     markUpdated(data)
+     if(old)Object.assign(old,data)
+     else added.push(newRecord(data))
+    }
+    if(added.length)rows().splice(0,0,...added)
+    dialog.close();switchTab(tab);notice('已'+(update?'修改':'添加')+' '+changes.length+' 条记录')
+   }
+  }catch(e){
+   report.className='invalid'
+   report.textContent='未导入，请检查文件。\n'+e.message
+  }
+ }
+ dialog.showModal()
+}
+function markUpdated(...writers){
+ const updatedAt=new Date().toLocaleString('sv-SE')
+ for(const writer of writers)Object.assign(writer,{updatedBy:operator,updatedAt})
+}
+function edit(id){
+ const p=rows().find(x=>x.id===id)
+ if(!isGroup&&!groups.length)return notice('请先在组管理中新增组')
+ show((p?'编辑':'新增')+role,field(isGroup?'组名':role+'姓名','name',p?.name,null,true)+(tab<4?field(role+'工号','staff',p?.staff,null,true):'')+(isGroup?'':field(role+'笔名','pen',p?.pen,null,true)+field('所在组','group',p?.group,choices(),true)),data=>{
+ if(isGroup&&groups.some(g=>g!==p&&g.name===data.name))return '组名已存在'
+ if(!isGroup){
+ if(tab<4&&rows().some(x=>x!==p&&x.staff===data.staff))return '该工号已存在'
+ data.group=Number(data.group)
+ }
+ if(tab!==4)markUpdated(data)
+ if(p)Object.assign(p,data)
+ else rows().unshift(newRecord(data))
+ })
+}
+function transfer(id){
+ if(!rows().length||groups.length<2)return notice('转组需要已有人员和至少两个组')
+ show(role+'转组',field(role,'person',id,rows().map(x=>[x.id,x.name+'（'+groupName(x.group)+'）']))+field('目标组','group','',[['','请选择'],...choices()],true),data=>{
+ const p=rows().find(x=>x.id==data.person)
+ if(p.group==data.group)return '请选择其他组'
+ p.group=Number(data.group)
+ })
+}
+function view(id){
+ if(tab===4)return transfer(id)
+ const writer=rows().find(x=>x.id===id)
+ const targets=rows().filter(x=>x!==writer).map(x=>[x.id,x.name+'（'+x.staff+'）'])
+ const assigned=works.filter(w=>w.team[tab].id===id)
+ if(!assigned.length)return show(role+'交接','<p>当前'+role+'暂无待交接剧本。</p>')
+ if(!targets.length)return notice('暂无可接收的'+role)
+ return show(role+'交接','<p>交接人　'+esc(writer.name)+'（'+esc(writer.staff)+'）</p><p>待交接剧本（'+assigned.length+'）</p>'+assigned.map(w=>'<p>《'+esc(w.title)+'》</p>').join('')+field('接收'+role,'target','',[['','请选择接收'+role],...targets],true),data=>{
+ const receiver=rows().find(x=>x.id==data.target)
+ for(const w of assigned){w.team[tab]=linkPerson(receiver);markUpdated(w)}
+ markUpdated(writer,receiver)
+
+ })
+}
+function removeRow(id){
+ if(isGroup&&members(id).length)return notice('请先将组内成员转至其他组')
+ const index=rows().findIndex(p=>p.id===id)
+ const affected=isGroup?0:works.filter(w=>w.team[tab].id===id).length
+ const hint=affected?'<p>关联的 '+affected+' 个剧本将保留原署名，身份标记为「其他」。</p>':''
+ show('确认删除','<p>确定删除'+role+'「'+esc(rows()[index].name)+'」吗？</p>'+hint,()=>{
+  if(!isGroup)for(const w of works){
+   if(w.team[tab].id===id){
+    w.team[tab]={name:rows()[index].name,type:'其他'}
+    markUpdated(w)
+   }
+  }
+  rows().splice(index,1)
+ })
+}
+// 剧本中的名单成员按角色和 ID 关联，手动署名只属于该剧本。
+const teamOrder=[4,3,2,1,0]
+const manualTypes=['外部人员','离职员工','其他']
+const linkPerson=p=>({id:p.id,name:p.name})
+const works=Array.from({length:37},(_,i)=>{
+ const team=people.map((arr,r)=>{
+  const index=r===0||r===1 ? Math.max(0,i-1) : i
+  return linkPerson(arr[index%arr.length])
+ })
+ if(i%6===0)team[1]={name:'示例前员工'+(i+1),type:'离职员工'}
+ if(i%4===0)team[0]={name:'示例合作人'+(i+1),type:'外部人员'}
+ return {id:720001+i,title:'示例剧本 '+String(i+1).padStart(2,'0'),team,
+  category:['都市情感','悬疑推理','古装传奇','家庭喜剧'][i%4],
+  kind:['改编小说','原创剧本','改编原创剧本'][i%3],
+  ...(i%3===0?{bookId:String(880001+i),bookName:'示例原著'+(i+1),bookAuthor:'模拟作者'+(i+1),bookCp:'示例出版方01'}:{}),production:['真人剧','2D漫','3D漫','AI仿真人'][i%4],
+  grade:['A','S','A+','B'][i%4],episodes:36+i%5*6,days:7+i%6,note:'',
+  writerKind:team[0].id?'内部编剧':'外部编剧',...mockAudit(i)}
+})
+const resolvePerson=(r,item)=>people[r].find(p=>p.id===item?.id)
+const personName=(r,item)=>resolvePerson(r,item)?.name||item.name
+const personnelInfo=p=>[p.name,p.pen,p.staff,p.id,groupName(p.group)].filter(Boolean).join(' ')
+const matchesText=(value,q)=>String(value).toLowerCase().includes(q.trim().toLowerCase())
+function filteredWorks(){
+ return works.filter(w=>Object.entries(filters).every(([key,q])=>{
+  if(!q.trim())return true
+  if(key==='member')return w.team.some((item,r)=>{
+   const person=resolvePerson(r,item)
+   return matchesText(person?personnelInfo(person):item.name,q)
+  })
+  if(key==='source')return w.team.some(item=>q==='manual'?!item.id:item.type===q)
+  return matchesText(w[key],q)
+ }))
+}
+function workRow(w,index){
+ const names=teamOrder.map(r=>{
+  const item=w.team[r]
+  const tag=item.type?'<span class="source '+(item.type==='外部人员'?'external':'')+'">'+item.type+'</span>':''
+  return esc(personName(r,item))+tag
+ })
+ return [index,w.id,esc(w.title),w.category,w.grade,w.episodes,...names,w.writerKind,w.updatedAt,
+  '<button onclick="editWork('+w.id+')">修改</button>']
+}
+function navigate(){
+ if(!workPage.hidden)closeWork()
+ switchTab(location.hash==='#scripts'?6:0)
+}
+window.addEventListener('hashchange',navigate)
+const workPage=el('workPage'),workForm=el('workForm'),picker=el('picker'),lookup=el('lookup')
+let editing,draft,picking=null,results=[],highlight=-1
+function updateSourceFields(){
+ const block=el('sourceWork')
+ block.hidden=workForm.elements.kind.value!=='改编小说'
+ for(const input of block.querySelectorAll('input,select'))input.disabled=block.hidden
+}
+workForm.addEventListener('change',event=>{
+ if(event.target.name==='kind')updateSourceFields()
+})
+const listArea=document.querySelector('article')
+let previousScroll
+function editWork(id){
+ previousScroll=[el('grid').scrollLeft,el('grid').scrollTop]
+ editing=works.find(w=>w.id===id)
+ workForm.reset()
+ el('workTitle').textContent=editing?'修改剧本信息':'新增剧本'
+ el('workId').textContent=editing?'剧本 ID　'+id:''
+ el('workError').textContent=''
+ if(editing){
+  for(const input of workForm.querySelectorAll('[name]')){
+   if(Object.hasOwn(editing,input.name))workForm.elements.namedItem(input.name).value=editing[input.name]
+  }
+ }
+ updateSourceFields()
+ draft=people.map((_,r)=>{
+  const item=editing?.team[r],member=resolvePerson(r,item)
+  return {manual:!!item&&!member,member,name:member?'':item?.name||'',type:item?.type||manualTypes[0]}
+ })
+ el('teamRows').innerHTML=teamOrder.map(r=>'<div class="teamRow" id="team'+r+'"></div>').join('')
+ teamOrder.forEach(drawRole)
+ listArea.hidden=true
+ workPage.hidden=false
+ workPage.querySelector('.workContent').scrollTop=0
+}
+function drawRole(r){
+ const d=draft[r],p=d.member,roleName=roles[r],row=el('team'+r)
+ const details=p?[p.staff||'ID '+p.id,groupName(p.group)].join(' · '):''
+ const entry=d.manual?
+  '<input id="manual'+r+'" aria-label="'+roleName+'姓名" value="'+esc(d.name)+'" maxlength="30" placeholder="请输入姓名" required>'+
+  '<select id="type'+r+'" aria-label="'+roleName+'身份" required>'+manualTypes.map(t=>'<option '+(d.type===t?'selected':'')+'>'+t+'</option>').join('')+'</select>':
+  '<button type="button" id="pick'+r+'" class="pickButton" aria-label="选择'+roleName+'，'+esc(p?.name||'未选择')+'" aria-haspopup="listbox" aria-expanded="false" onclick="openPicker('+r+')">'+
+  (p?'<span>'+esc(p.name)+'</span><small class="personInfo">'+esc(details)+'</small>':'<span class="placeholder">请选择'+roleName+'</span>')+'</button>'
+ row.innerHTML='<div class="roleTitle required">'+roleName+'</div><div class="personEntry">'+entry+'</div><button type="button" class="textAction" onclick="toggleEntry('+r+')">'+(d.manual?'名单选择':'手动录入')+'</button>'
+ if(d.manual){
+  el('manual'+r).oninput=e=>{d.name=e.target.value;el('workError').textContent=''}
+  el('type'+r).onchange=e=>d.type=e.target.value
+ }
+}
+function toggleEntry(r,seed){
+ closePicker()
+ const d=draft[r]
+ d.manual=!d.manual
+ if(seed)d.name=seed
+ el('workError').textContent=''
+ drawRole(r)
+ if(d.manual)el('manual'+r).focus()
+ else openPicker(r)
+}
+function closePicker(restore=false){
+ if(picking===null)return
+ const trigger=el('pick'+picking)
+ picker.hidden=true
+ picking=null
+ trigger.setAttribute('aria-expanded','false')
+ if(restore)trigger.focus()
+}
+function positionPicker(){
+ if(picking===null)return
+ const box=el('pick'+picking).getBoundingClientRect()
+ const width=Math.min(Math.max(370,Math.min(540,box.width)),innerWidth-24)
+ const above=box.top>innerHeight-box.bottom&&innerHeight-box.bottom<330
+ const space=above?box.top:innerHeight-box.bottom
+ Object.assign(picker.style,{width:width+'px',left:Math.max(12,Math.min(innerWidth-width-12,box.left))+'px',
+  maxHeight:Math.min(322,space-12)+'px',top:above?'auto':box.bottom+5+'px',bottom:above?innerHeight-box.top+5+'px':'auto'})
+}
+function openPicker(r){
+ if(picking===r)return closePicker(true)
+ closePicker()
+ picking=r
+ el('pick'+r).setAttribute('aria-expanded','true')
+ lookup.value=''
+ lookup.placeholder='搜索姓名、笔名、工号或 ID'
+ lookup.setAttribute('aria-label','搜索'+roles[r])
+ picker.hidden=false
+ positionPicker()
+ drawResults()
+ lookup.focus({preventScroll:true})
+}
+function drawResults(){
+ const r=picking,q=lookup.value.trim()
+ results=people[r].filter(p=>matchesText(personnelInfo(p),q))
+ el('candidates').innerHTML=results.map((p,i)=>{
+  const info=[p.pen,p.staff||'ID '+p.id,groupName(p.group)].join(' · ')
+  return '<div role="option" aria-selected="'+(draft[r].member===p)+'" class="candidate" id="match'+i+'" title="'+esc(personnelInfo(p))+'" onclick="chooseMember('+i+')" onmousemove="highlightMember('+i+')"><span>'+esc(p.name)+'</span><small class="personInfo">'+esc(info)+'</small></div>'
+ }).join('')||'<p>没有匹配的'+roles[r]+'，可在下方手动录入</p>'
+ el('manualShortcut').textContent=q?'＋ 手动录入「'+q+'」':'＋ 手动录入名单外人员'
+ el('candidates').scrollTop=0
+ highlight=-1
+ highlightMember(results.length?Math.max(0,results.indexOf(draft[r].member)):-1,true)
+}
+function highlightMember(i,scroll=false){
+ if(highlight>=0)el('match'+highlight)?.classList.remove('active')
+ highlight=i
+ if(i<0)return lookup.removeAttribute('aria-activedescendant')
+ const node=el('match'+i)
+ node.classList.add('active')
+ lookup.setAttribute('aria-activedescendant',node.id)
+ if(scroll)node.scrollIntoView({block:'nearest'})
+}
+function chooseMember(i){
+ const r=picking
+ draft[r].member=results[i]
+ closePicker()
+ drawRole(r)
+ el('pick'+r).focus()
+ el('workError').textContent=''
+}
+el('manualShortcut').onclick=()=>toggleEntry(picking,lookup.value.trim())
+el('candidates').onmousedown=e=>{if(e.target.closest('.candidate'))e.preventDefault()}
+lookup.oninput=drawResults
+lookup.onkeydown=e=>{
+ if(e.isComposing)return
+ if(e.key==='Enter'){
+  e.preventDefault()
+  if(highlight>=0)chooseMember(highlight)
+  else el('manualShortcut').click()
+ }else if(['ArrowDown','ArrowUp'].includes(e.key)&&results.length){
+  e.preventDefault()
+  highlightMember((highlight+(e.key==='ArrowDown'?1:-1)+results.length)%results.length,true)
+ }
+}
+workPage.addEventListener('pointerdown',e=>{
+ if(picking!==null&&!picker.contains(e.target)&&!el('pick'+picking).contains(e.target))closePicker()
+})
+workPage.addEventListener('focusin',e=>{
+ if(picking!==null&&e.target!==workPage&&!picker.contains(e.target)&&!el('pick'+picking).contains(e.target))closePicker()
+})
+workPage.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&picking!==null){event.preventDefault();closePicker(true)}
+})
+window.addEventListener('resize',positionPicker)
+workPage.querySelector('.workContent').addEventListener('scroll',()=>{
+ if(picking===null)return
+ const box=el('pick'+picking).getBoundingClientRect()
+ const area=workPage.querySelector('.workContent').getBoundingClientRect()
+ if(box.top<area.top||box.bottom>area.bottom)closePicker()
+ else positionPicker()
+})
+function closeWork(){
+ closePicker()
+ workPage.hidden=true
+ listArea.hidden=false
+ el('grid').scrollTo(...previousScroll)
+}
+workForm.onsubmit=e=>{
+ e.preventDefault()
+ const values=Object.fromEntries(new FormData(workForm))
+ values.title=values.title.trim()
+ if(!values.title){el('workError').textContent='请填写剧本名称';workForm.elements.title.focus();return}
+ const team=[]
+ for(const r of teamOrder){
+  const d=draft[r]
+  if(d.manual){
+   if(!d.name.trim()){el('workError').textContent='请填写'+roles[r]+'姓名';el('manual'+r).focus();return}
+   team[r]={name:d.name.trim(),type:d.type}
+  }else{
+   if(!d.member){el('workError').textContent='请选择或手动录入'+roles[r];el('pick'+r).focus();return}
+   team[r]=linkPerson(d.member)
+  }
+ }
+ values.team=team
+ markUpdated(values)
+ if(editing)Object.assign(editing,values)
+ else works.unshift({id:++next,...values})
+ closeWork()
+ if(editing){render();el('grid').scrollTo(...previousScroll)}
+ else switchTab(6)
+ notice('剧本已保存')
+}
+document.querySelectorAll('aside a,header a').forEach(a=>a.onclick=()=>{if(location.hash===a.hash)navigate()})
+navigate()
+</script></html>
