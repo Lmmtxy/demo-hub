@@ -186,6 +186,23 @@ article[hidden],#workPage[hidden]{display:none}
  header a{padding:0 6px}
  #workId{font-size:11px}
 }
+#assignment{width:520px;color:#344559;border-radius:9px}
+#assignment [hidden]{display:none}
+#assignmentForm{display:flex;flex-direction:column;max-height:90dvh}
+.assignmentBody{overflow:auto;padding:18px 22px;line-height:1.65;overflow-wrap:anywhere}
+#assignedInfo{margin:12px 0 6px}
+#assignedList{list-style:none;border:1px solid #e1e7ef;background:#f8fafc;border-radius:5px;max-height:24vh;overflow:auto;padding:0;margin:0}
+#assignedList li{display:flex;justify-content:space-between;gap:12px;padding:7px 12px}
+#assignedList li+li{border-top:1px solid #e1e7ef}
+#assignedList small{color:#64758b;white-space:nowrap;font-size:12px}
+#assignmentHint{margin:12px 0 0}
+#noRecipient{margin:10px 0;color:#a04c16}
+#assignmentModes{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:16px}
+#assignmentModes input{flex:none;height:auto;accent-color:#078875;margin:0 6px 0 0}
+#recipientRow{gap:12px;margin-top:14px}
+#recipient{border-radius:5px;height:35px}
+#assignment footer button{height:33px}
+#assignment .danger{background:#c64141}
 </style>
 <aside>
 <section><b>🦊</b>演示账号<br><span>模拟管理员 ▾</span></section>
@@ -275,6 +292,24 @@ article[hidden],#workPage[hidden]{display:none}
 </main>
 <dialog><form id="editor"><h3></h3><div id="body"></div><footer><button type="button" class="light" onclick="modal.close()">取消</button><button>确定</button></footer></form></dialog>
 <div id="toast" hidden></div>
+<dialog id="assignment" aria-labelledby="assignmentTitle">
+<form id="assignmentForm">
+<h3 id="assignmentTitle"></h3>
+<div class="assignmentBody">
+<strong id="fromName"></strong>
+<div id="assignedInfo"></div>
+<ul id="assignedList"></ul>
+<p id="assignmentHint"></p>
+<p id="noRecipient">当前角色名单中没有其他人员可接收剧本。</p>
+<div id="assignmentModes">
+<label><input type="radio" name="mode" id="modeAssign" value="assign">交接后删除</label>
+<label><input type="radio" name="mode" id="modeManual" value="manual">不交接，转为手动录入</label>
+</div>
+<label id="recipientRow">接收人<select id="recipient" required></select></label>
+</div>
+<footer><button type="button" class="light" onclick="el('assignment').close()">取消</button><button id="assignmentSubmit">确认交接</button></footer>
+</form>
+</dialog>
 <dialog id="bulk">
 <h3 id="bulkTitle"></h3>
 <main>
@@ -360,7 +395,8 @@ function render(){
  const editButton='<button onclick="edit('+p.id+')">编辑</button>'
  const removeButton='<button class="delete" onclick="removeRow('+p.id+')">删除</button>'
  const audit=[esc(p.updatedBy),p.updatedAt,p.time]
- const buttons=editButton+' '+removeButton
+ const handover=isGroup?'':'<button onclick="personAction('+p.id+')">交接</button> '
+ const buttons=handover+editButton+' '+removeButton
  if(isGroup)return line([p.id,esc(p.name),...audit,buttons],'td')
  const identity=tab===4?[esc(p.name)]:[esc(p.staff),esc(p.name)]
  return line([start+i+1,p.id,...identity,esc(p.pen),esc(groupName(p.group)),...(tab===4?[p.time,p.code]:audit),buttons],'td')
@@ -496,20 +532,65 @@ function edit(id){
  else rows().unshift(newRecord(data))
  })
 }
-function removeRow(id){
- if(isGroup&&members(id).length)return notice('请先在人员管理中修改组内成员的所在组')
- const index=rows().findIndex(p=>p.id===id)
- const affected=isGroup?0:works.filter(w=>w.team[tab].id===id).length
- const hint=affected?'<p>关联的 '+affected+' 个剧本将保留原署名，身份标记为「其他」。</p>':''
- show('确认删除','<p>确定删除'+role+'「'+esc(rows()[index].name)+'」吗？</p>'+hint,()=>{
-  if(!isGroup)for(const w of works){
-   if(w.team[tab].id===id){
-    w.team[tab]={name:rows()[index].name,type:'其他'}
-    markUpdated(w)
-   }
+function personAction(id,deleting=false){
+ const roleIndex=tab,roster=people[roleIndex],source=roster.find(p=>p.id===id)
+ const assigned=works.filter(w=>w.team[roleIndex].id===id)
+ const candidates=roster.filter(p=>p.id!==id)
+ const dialog=el('assignment'),form=el('assignmentForm'),target=el('recipient')
+ const count=assigned.length
+ const describe=p=>[p.name,p.staff,'ID '+p.id,groupName(p.group)].filter(Boolean).join(' · ')
+ el('assignmentTitle').textContent=(deleting?'删除':'交接')+role
+ el('fromName').textContent=describe(source)
+ el('assignedInfo').textContent='当前已关联 '+count+' 个剧本'
+ el('assignedList').innerHTML=assigned.map(w=>'<li><span>'+esc(w.title)+'</span><small>ID '+w.id+'</small></li>').join('')
+ el('assignedList').hidden=!count
+ el('assignmentHint').textContent=!count?(deleting?'确定从名单中删除该人员吗？':'暂无需要交接的剧本。'):
+  deleting?'请先完成交接。若不交接，以上剧本中的'+role+'将转为手动录入，保留原姓名，身份标记为「其他」。':
+  '确认后，以上剧本的'+role+'将全部变更为接收人，原人员仍保留在名单中。'
+ const canAssign=count>0&&candidates.length>0
+ el('noRecipient').hidden=!count||canAssign
+ el('assignmentModes').hidden=!deleting||!count
+ el('modeAssign').disabled=!canAssign
+ el('modeAssign').checked=canAssign
+ el('modeManual').checked=!canAssign&&deleting&&count>0
+ target.replaceChildren(new Option('请选择接收'+role,''))
+ for(const p of candidates)target.add(new Option(describe(p),p.id))
+ const submit=el('assignmentSubmit')
+ function updateAction(){
+  const transfer=canAssign&&el('modeAssign').checked
+  el('recipientRow').hidden=!transfer
+  target.disabled=!transfer
+  submit.hidden=!deleting&&!canAssign
+  submit.disabled=submit.hidden||(transfer&&!target.value)
+  submit.textContent=transfer?(deleting?'确认交接并删除':'确认交接'):(count?'转为手动录入并删除':'确认删除')
+  submit.classList.toggle('danger',deleting&&!transfer)
+ }
+ form.onchange=updateAction
+ updateAction()
+ form.onsubmit=e=>{
+  e.preventDefault()
+  if(submit.disabled||!dialog.open)return
+  const receiver=candidates.find(p=>p.id===Number(target.value))
+  const manual=deleting&&el('modeManual').checked
+  if(count&&!manual&&(!receiver||!canAssign))return
+  for(const w of assigned){
+   w.team[roleIndex]=manual?{name:source.name,type:'其他'}:linkPerson(receiver)
+   markUpdated(w)
   }
-  rows().splice(index,1)
- })
+  if(count&&!manual)markUpdated(source,receiver)
+  if(deleting)roster.splice(roster.indexOf(source),1)
+  dialog.close()
+  render()
+  notice(!count?'已删除人员':manual?'已删除人员，'+count+' 个剧本已保留手动署名':'已交接 '+count+' 个剧本'+(deleting?'，并删除原人员':''))
+ }
+ dialog.showModal()
+ el('assignedList').scrollTop=0
+}
+function removeRow(id){
+ if(!isGroup)return personAction(id,true)
+ if(members(id).length)return notice('请先在人员管理中修改组内成员的所在组')
+ const index=groups.findIndex(g=>g.id===id)
+ show('确认删除','<p>确定删除组「'+esc(groups[index].name)+'」吗？</p>',()=>{groups.splice(index,1)})
 }
 // 剧本中的名单成员按角色和 ID 关联，手动署名只属于该剧本。
 const teamOrder=[4,3,2,1,0]
