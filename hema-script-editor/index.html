@@ -138,7 +138,6 @@ article[hidden],#workPage[hidden]{display:none}
 .workContent{overflow:auto;padding:0 16px 18px;--label:170px;--gap:16px;--field-width:440px}
 .workPanel h4{font-size:20px;font-weight:500;margin:8px 0 4px}
 .workLine,.teamRow{display:grid;grid-template-columns:var(--label) minmax(0,var(--field-width));align-items:center;gap:var(--gap);margin-bottom:13px;min-height:30px}
-#teamRows .teamRow{grid-template-columns:var(--label) minmax(0,var(--field-width)) 60px;column-gap:var(--gap)}
 .workLine>label,.workLine>.roleTitle,.teamRow>.roleTitle{text-align:right;justify-content:flex-end;font-weight:600}
 #workPage .workLine>input:is([type=number],[type=datetime-local],#contract,#dramaId,#bookId){max-width:240px}
 #workPage input:not([type=radio]),#workPage select,.pickButton{width:100%;height:31px;padding:0 10px;border:1px solid #e1e5e9;border-radius:1px;background:white;color:#515b65;outline:0}
@@ -153,12 +152,8 @@ article[hidden],#workPage[hidden]{display:none}
 .pickButton,.personEntry{display:flex;align-items:center;gap:8px;min-width:0}
 .pickButton{font-weight:400;text-align:left}
 .pickButton:after{content:'';width:6px;height:6px;border:solid #8492a5;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 3px 4px 4px;flex:none}
-.pickButton span,.pickButton small,.candidate span,.candidate small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pickButton span,.candidate span,.candidate small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pickButton span,.candidate span{flex:1}
-.pickButton small{max-width:54%}
-.personEntry select{flex:0 0 108px}
-#workPage .textAction{background:none;color:#078875;padding:0;font-size:13px}
-#workPage .textAction:hover{text-decoration:underline}
 #workPage footer{gap:10px;padding:10px 18px;border-top:1px solid #e5eaf0}
 #workPage footer button{height:34px;padding:0 20px}
 #workError{margin-right:auto;color:#c84242}
@@ -169,9 +164,7 @@ article[hidden],#workPage[hidden]{display:none}
 .candidate{display:flex;align-items:center;gap:12px;border-radius:4px;padding:10px;cursor:pointer}
 .candidate small{max-width:68%}
 .candidate.active{background:#e9f8f4;color:#087762}
-.candidate[aria-selected=true] span:before{content:'✓ ';color:#099681}
 #candidates p{margin:10px;text-align:center;color:#758497}
-#workPage #manualShortcut{border-radius:0;border-top:1px solid #e7edf2;background:#f8fbfc;text-align:left;overflow:hidden;text-overflow:ellipsis;padding:0 14px;flex:none;height:39px}
 @media(max-width:950px){
  .workContent{--label:145px;--gap:12px}
 }
@@ -180,7 +173,6 @@ article[hidden],#workPage[hidden]{display:none}
  .workPanel h4{font-size:17px;margin:14px 0}
  .workLine>label,.workLine>.roleTitle,.teamRow>.roleTitle{text-align:left;justify-content:flex-start}
  .teamRow,#teamRows .teamRow{grid-template-columns:1fr auto;gap:5px;margin:12px 0}
- .teamRow .textAction{grid-row:1;grid-column:2;height:24px}
  .personEntry,.teamKinds{grid-column:1/-1}
  .teamKinds{gap:9px}
  header a{padding:0 6px}
@@ -203,6 +195,32 @@ article[hidden],#workPage[hidden]{display:none}
 #recipient{border-radius:5px;height:35px}
 #assignment footer button{height:33px}
 #assignment .danger{background:#c64141}
+#teamRows .teamRow{grid-template-columns:var(--label) minmax(0,var(--field-width));column-gap:var(--gap)}
+#teamRows .roleTitle{text-align:right}
+#teamRows .pickButton{height:auto;min-height:34px;padding:4px 9px;cursor:pointer;border-radius:4px}
+.chips{display:flex;flex:1;flex-wrap:wrap;gap:4px;min-width:0;max-height:104px;overflow:auto}
+.pickButton .personChip{display:inline-flex;align-items:center;gap:4px;flex:none;max-width:100%;background:#ecf7f4;color:#086f60;border-radius:4px;padding:1px 3px 1px 7px;font-size:12px}
+.pickButton .legacy{background:#fff4e0;color:#975717}
+.personChip button{color:inherit;height:21px;width:19px;font:16px Arial;padding:0;background:transparent}
+.personChip button:hover{background:#0001}
+.candidate:before{content:'';width:14px;height:14px;flex:none;border-radius:3px;border:1px solid #b8c6d0;color:white;line-height:14px;text-align:center}
+.candidate[aria-selected=true]:before{content:'✓';background:#0b9c84;border-color:#0b9c84}
+.pickerBottom{border-top:1px solid #e7edf2;padding:8px 12px;display:flex;align-items:center;gap:12px}
+#selectedCount{color:#52657b;margin-right:auto}
+#clearSelection{background:white;color:#097c69;padding:0 4px}
+#bulk.scriptImport{width:600px}
+#report{line-height:1.7}
+#report.invalid{background:#fff5f4}
+#report .issue{padding:7px 0;color:#4b5565;border-top:1px solid #f6dbd6;margin-top:5px}
+#report .issue strong{display:block;color:#a53530}
+#report .issue:last-child{padding-bottom:0}
+#bulk.scriptImport #report{max-height:34vh}
+#workImportHelp{color:#53687a;margin-top:10px;font-size:12px}
+.script-list td.teamCell{white-space:normal;min-width:115px;word-break:break-all;line-height:1.65}
+@media(max-width:600px){
+ #teamRows .teamRow{grid-template-columns:1fr}
+ #teamRows .roleTitle{text-align:left}
+}
 </style>
 <aside>
 <section><b>🦊</b>演示账号<br><span>模拟管理员 ▾</span></section>
@@ -285,8 +303,8 @@ article[hidden],#workPage[hidden]{display:none}
 </form>
 <div id="picker" hidden>
 <div class="lookup"><input id="lookup" role="combobox" aria-controls="candidates" aria-autocomplete="list" aria-expanded="true" autocomplete="off" maxlength="30"></div>
-<div id="candidates" role="listbox"></div>
-<button id="manualShortcut" class="textAction" type="button"></button>
+<div id="candidates" role="listbox" aria-multiselectable="true"></div>
+<div class="pickerBottom"><span id="selectedCount" aria-live="polite"></span><button type="button" id="clearSelection">清空已选</button><button type="button" onclick="closePicker(true)">完成</button></div>
 </div>
 </div>
 </main>
@@ -319,6 +337,7 @@ article[hidden],#workPage[hidden]{display:none}
 <input id="upload" type="file" aria-label="选择 Excel 文件" accept=".xlsx">
 </label>
 <div id="downloads"><a href="#" id="templateLink"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span id="templateName"></span></a></div>
+<div id="workImportHelp" hidden>多人用 / 分隔，可混填姓名和工号。外部编剧、外部投资团队的编剧按原文署名。</div>
 <div id="report" role="status"></div>
 </main>
 <footer><button class="light" onclick="el('bulk').close()">取消</button><button id="applyBatch" disabled>确认导入</button></footer>
@@ -329,6 +348,13 @@ article[hidden],#workPage[hidden]{display:none}
 const el=id=>document.getElementById(id), side=document.querySelector('aside'),modal=document.querySelector('dialog')
 matchMedia('(max-width:750px)').addEventListener('change',event=>{side.hidden=event.matches})
 const roles=['编剧','责编','主编','总编','负责人','组']
+// 剧本中的名单成员按角色和 ID 关联，手动署名只属于该剧本。
+const teamOrder=[4,3,2,1,0]
+const manualTypes=['外部人员','离职员工','其他']
+const writerKinds=['内部编剧','外部编剧','外部投资团队']
+const isFreeWriter=(kind,r)=>r===0&&kind!=='内部编剧'
+const roleRequired=(kind,r)=>kind==='内部编剧'||r>=2
+const linkPerson=p=>({id:p.id,name:p.name})
 const operator='演示账号'
 const mockDate=i=>new Date(Date.UTC(2025,8,28-i,9+i%8,13+i%45,8+i%50)).toISOString().slice(0,19).replace('T',' ')
 const mockAudit=i=>({updatedBy:'模拟用户'+(i%4+1),updatedAt:mockDate(i),time:mockDate(i+7)})
@@ -366,7 +392,7 @@ function switchTab(i){
  if(scriptPage){
   headers=['序号','剧本ID','剧本名称','主分类','剧本评级','完本集数',...teamOrder.map(r=>roles[r]),'编剧类型','更新时间','操作']
   el('fields').innerHTML=field('剧本名称','title')+field('剧本ID','id')+field('团队成员','member')+field('人员来源','source','',[['','全部'],['manual','手动录入'],...manualTypes.map(t=>[t,t])])
-  el('actions').innerHTML='<button onclick="editWork()">＋ 新增剧本</button>'
+  el('actions').innerHTML='<button onclick="editWork()">＋ 新增剧本</button><button class="light" onclick="batch(1)">批量导入</button>'
  }else{
  document.querySelector('nav').innerHTML=roles.map((r,j)=>'<button class="'+(i===j?'active':'')+'" onclick="switchTab('+j+')">'+r+'管理</button>').join('')
  const audit=['更新人','更新时间','创建时间','操作']
@@ -387,7 +413,7 @@ function render(){
  el('grid').scrollTo(0,0)
  const list=tab===6?filteredWorks():filteredRows()
  const max=Math.max(1,Math.ceil(list.length/15));page=Math.min(page,max)
- const line=(values,t)=>'<tr>'+values.map((v,i)=>hidden.has(i)?'':'<'+t+'>'+v+'</'+t+'>').join('')+'</tr>'
+ const line=(values,t)=>'<tr>'+values.map((v,i)=>hidden.has(i)?'':'<'+t+(tab===6&&i>=6&&i<=10&&t==='td'?' class="teamCell"':'')+'>'+v+'</'+t+'>').join('')+'</tr>'
  const start=(page-1)*15
  el('grid').innerHTML='<table><thead>'+line(headers,'th')+'</thead><tbody>'+(list.slice(start,start+15).map((p,i)=>{
  if(tab===6)return line(workRow(p,start+i+1),'td')
@@ -435,12 +461,151 @@ function downloadTemplate(update){
  if(!isGroup)XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['可选组名'],...groups.map(g=>[g.name])]),'组名参考')
  XLSX.writeFile(book,role+'批量'+(update?'修改':'添加')+'模板.xlsx')
 }
+// 每一项是一个人。名单角色只按当前角色的姓名或工号精确匹配。
+function splitPeople(value){
+ if(!value.trim())return []
+ const parts=value.split('/').map(s=>s.trim())
+ if(parts.some(s=>!s))throw Error('分隔符 / 前后缺少人员，请删除多余的斜杠')
+ return parts
+}
+const workColumns={
+ title:'剧本名称',cp:'剧本CP',kind:'剧本类型',category:'主分类',production:'剧本制作类型',
+ grade:'剧本评级',episodes:'完本集数',writerKind:'编剧类型',
+ ...Object.fromEntries(teamOrder.map(r=>['role'+r,roles[r]])),
+ bookName:'改编书名称',bookAuthor:'改编书作者',bookCp:'改编书CP名称',note:'备注'
+}
+function workOptions(key){
+ const control=workForm.elements.namedItem(key)
+ return Array.from(control.options||control).map(item=>item.value)
+}
+function workTemplate(){
+ const book=XLSX.utils.book_new()
+ function addSheet(name,rows,widths){
+  const sheet=XLSX.utils.aoa_to_sheet(rows)
+  sheet['!cols']=widths.map(wch=>({wch}))
+  XLSX.utils.book_append_sheet(book,sheet,name)
+ }
+ const headers=Object.values(workColumns)
+ addSheet('导入数据',[headers],headers.map(()=>24))
+ const examples=writerKinds.map((kind,i)=>[
+  '演示剧本'+(i+1),workOptions('cp')[0],'原创剧本',workOptions('category')[0],'真人剧','A','36',kind,
+  ...teamOrder.map(r=>{
+   if(i===2&&!roleRequired(kind,r))return ''
+   if(isFreeWriter(kind,r))return '示例作者甲/示例作者乙'
+   return people[r].slice(0,r===4||r===0?2:1).map((p,j)=>j||people[r].filter(x=>x.name===p.name).length!==1?p.staff:p.name).join('/')
+  }),'','','',''
+ ])
+ addSheet('填写示例',[headers,...examples],headers.map(()=>28))
+ addSheet('填写说明',[
+  ['字段','填写规则'],
+  ['导入范围','只读取第一张工作表。每行新增一个剧本，不覆盖已有剧本。'],
+  ['多人','用英文 / 分隔。名单角色可混填姓名与工号。同名请用工号。'],
+  ['内部编剧','五个角色均必填，均须在对应角色名单中唯一匹配。'],
+  ['外部编剧、外部投资团队','负责人、总编、主编必填。责编和编剧可留空，编剧按自由文本署名，其余角色按名单匹配。'],
+  ['剧本名称、完本集数','必填。剧本名称不超过 60 个字符，完本集数为正整数。'],
+  ...['cp','kind','category','production','grade','writerKind'].map(k=>[workColumns[k]+'（必填）',workOptions(k).join('、')]),
+  ['改编小说','须填写改编书名称、改编书作者及改编书CP名称。'],
+  ['备注','选填，最多 120 个字符。']
+ ],[30,95])
+ addSheet('人员参考',[['角色','姓名','工号','所在组'],...teamOrder.flatMap(r=>people[r].map(p=>[roles[r],p.name,p.staff,groupName(p.group)]))],[14,24,20,24])
+ XLSX.writeFile(book,'剧本批量导入模板.xlsx')
+}
+function validateWorks(matrix){
+ const keys=Object.keys(workColumns)
+ if(!matrix.length||keys.some((k,i)=>matrix[0][i]!==workColumns[k])||matrix[0].slice(keys.length).some(Boolean))
+  throw Error('表头与剧本模板不符，请下载最新模板，按原列顺序填写。')
+ const byRole=people.map(roster=>{
+  const index=new Map()
+  for(const p of roster)for(const term of new Set([p.name,p.staff])){
+   if(!term)continue
+   if(!index.has(term))index.set(term,[])
+   index.get(term).push(p)
+  }
+  return index
+ })
+ const enums=Object.fromEntries(['cp','kind','category','production','grade','writerKind'].map(k=>[k,workOptions(k)]))
+ const errors=[],pending=[]
+ matrix.slice(1).forEach((row,i)=>{
+  const cells=row.map(v=>String(v??'').trim())
+  if(!cells.some(Boolean))return
+  const data=Object.fromEntries(keys.map((k,j)=>[k,cells[j]||'']))
+  const issue=(field,reason)=>errors.push({label:'第 '+(i+2)+' 行'+(data.title?'《'+data.title+'》':'')+' · '+field,reason})
+  if(cells.slice(keys.length).some(Boolean))issue('多余列','请删除模板范围外的内容。')
+  if(!data.title||data.title.length>60)issue('剧本名称','请填写 1 至 60 个字符。')
+  if(!/^[1-9]\d*$/.test(data.episodes))issue('完本集数','请填写正整数。')
+  if(data.note.length>120)issue('备注','请缩短至 120 个字符以内。')
+  for(const [k,options] of Object.entries(enums)){
+   if(!options.includes(data[k]))issue(workColumns[k],'请填写'+options.join('、')+'中的一项。')
+  }
+  if(data.kind==='改编小说')for(const k of ['bookName','bookAuthor','bookCp']){
+   if(!data[k])issue(workColumns[k],'改编小说必须填写此项。')
+  }
+  if(!writerKinds.includes(data.writerKind))return
+  data.team=[]
+  for(const r of teamOrder){
+   const key='role'+r,value=data[key],items=[]
+   delete data[key]
+   data.team[r]=items
+   if(!value){
+    if(roleRequired(data.writerKind,r))issue(roles[r],data.writerKind+'须填写'+roles[r]+'。')
+    continue
+   }
+   let tokens
+   try{tokens=splitPeople(value)}catch(e){issue(roles[r],e.message);continue}
+   for(const term of tokens){
+    if(isFreeWriter(data.writerKind,r)){
+     items.push({name:term,type:'外部人员'})
+     continue
+    }
+    const found=byRole[r].get(term)||[]
+    if(!found.length)issue(roles[r],'「'+term+'」未匹配到人员，请核对姓名或工号，或先在'+roles[r]+'管理中添加。')
+    else if(found.length>1)issue(roles[r],'「'+term+'」匹配到 '+found.length+' 人，请改填唯一工号。候选工号：'+found.map(p=>p.staff).join('、')+'。')
+    else if(!items.some(item=>item.id===found[0].id))items.push(linkPerson(found[0]))
+   }
+  }
+  pending.push(data)
+ })
+ if(errors.length)return {errors}
+ if(!pending.length)throw Error('没有可导入的剧本，请填写第一张工作表。')
+ return {pending}
+}
+function previewWorks(matrix,dialog,confirm,report){
+ const {errors,pending}=validateWorks(matrix)
+ if(errors){
+  report.className='invalid'
+  report.textContent='共 '+errors.length+' 处错误，整批未导入。请修正后重新上传。'
+  for(const {label,reason} of errors){
+   const issue=document.createElement('div')
+   issue.className='issue'
+   const heading=document.createElement('strong')
+   heading.textContent=label
+   issue.append(heading,reason)
+   report.append(issue)
+  }
+  return
+ }
+ report.textContent='校验通过，待新增 '+pending.length+' 个剧本。\n'+pending.slice(0,5).map(w=>w.title).join('\n')+(pending.length>5?'\n…':'')
+ confirm.disabled=false
+ confirm.onclick=()=>{
+  if(!dialog.open||confirm.disabled)return
+  confirm.disabled=true
+  const added=pending.map(data=>{
+   markUpdated(data)
+   return {...data,id:++next,time:data.updatedAt}
+  })
+  works.splice(0,0,...added)
+  dialog.close();switchTab(6);notice('已导入 '+added.length+' 个剧本')
+ }
+}
 function batch(mode){
  const update=mode===2,dialog=el('bulk'),file=el('upload'),confirm=el('applyBatch'),report=el('report')
- const action=update?'修改':'添加'
- el('bulkTitle').textContent='批量'+action+role
+ const importing=tab===6
+ dialog.classList.toggle('scriptImport',importing)
+ el('workImportHelp').hidden=!importing
+ const action=importing?'导入':update?'修改':'添加'
+ el('bulkTitle').textContent='批量'+action+(importing?'剧本':role)
  el('templateName').textContent='下载'+action+'模板'
- el('templateLink').onclick=e=>{e.preventDefault();downloadTemplate(update)}
+ el('templateLink').onclick=e=>{e.preventDefault();if(importing)workTemplate();else downloadTemplate(update)}
  const prompt='点击选择或拖入 .xlsx 文件'
  el('fileLabel').textContent=prompt
  file.value='';confirm.disabled=true;confirm.onclick=null;report.textContent=''
@@ -455,7 +620,8 @@ function batch(mode){
    if(file.files[0]!==selected||!dialog.open)return
    const book=XLSX.read(bytes,{type:'array',sheets:0})
    const sheet=book.Sheets[book.SheetNames[0]]
-   const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',blankrows:true,raw:false})
+   const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',blankrows:true,raw:false,range:0})
+   if(importing)return previewWorks(matrix,dialog,confirm,report)
    const cols=columnsFor(update),keys=Object.keys(cols)
    if(!matrix.length||Object.values(cols).some((v,i)=>matrix[0][i]!==v))throw Error('表头不匹配，请下载当前列表对应的模板。')
    const errors=[],changes=[],ids=new Set(),unique=isGroup?'name':'staff'
@@ -532,7 +698,7 @@ function edit(id){
 }
 function personAction(id,deleting=false){
  const roleIndex=tab,roster=people[roleIndex],source=roster.find(p=>p.id===id)
- const assigned=works.filter(w=>w.team[roleIndex].id===id)
+ const assigned=works.filter(w=>w.team[roleIndex].some(person=>person.id===id))
  const candidates=roster.filter(p=>p.id!==id)
  const dialog=el('assignment'),form=el('assignmentForm'),target=el('recipient')
  const count=assigned.length
@@ -543,8 +709,8 @@ function personAction(id,deleting=false){
  el('assignedList').innerHTML=assigned.map(w=>'<li><span>'+esc(w.title)+'</span><small>ID '+w.id+'</small></li>').join('')
  el('assignedList').hidden=!count
  el('assignmentHint').textContent=!count?(deleting?'确定从名单中删除该人员吗？':'暂无需要交接的剧本。'):
-  deleting?'请先完成交接。若不交接，以上剧本中的'+role+'将转为手动录入，保留原姓名，身份标记为「其他」。':
-  '确认后，以上剧本的'+role+'将全部变更为接收人，原人员仍保留在名单中。'
+  deleting?'请先完成交接。若不交接，以上剧本中该人员的署名将转为手动录入，保留原姓名，身份标记为「其他」。':
+  '确认后，以上剧本中该人员的署名将交给接收人，同角色的其他成员保持不变。'
  const canAssign=count>0&&candidates.length>0
  el('noRecipient').hidden=!count||canAssign
  el('assignmentModes').hidden=!deleting||!count
@@ -572,7 +738,11 @@ function personAction(id,deleting=false){
   const manual=deleting&&el('modeManual').checked
   if(count&&!manual&&(!receiver||!canAssign))return
   for(const w of assigned){
-   w.team[roleIndex]=manual?{name:source.name,type:'其他'}:linkPerson(receiver)
+   const team=w.team[roleIndex]
+   const index=team.findIndex(item=>item.id===id)
+   if(manual)team[index]={name:source.name,type:'其他'}
+   else if(team.some(item=>item.id===receiver.id))team.splice(index,1)
+   else team[index]=linkPerson(receiver)
    markUpdated(w)
   }
   if(count&&!manual)markUpdated(source,receiver)
@@ -590,23 +760,21 @@ function removeRow(id){
  const index=groups.findIndex(g=>g.id===id)
  show('确认删除','<p>确定删除组「'+esc(groups[index].name)+'」吗？</p>',()=>{groups.splice(index,1)})
 }
-// 剧本中的名单成员按角色和 ID 关联，手动署名只属于该剧本。
-const teamOrder=[4,3,2,1,0]
-const manualTypes=['外部人员','离职员工','其他']
-const linkPerson=p=>({id:p.id,name:p.name})
 const works=Array.from({length:37},(_,i)=>{
  const team=people.map((arr,r)=>{
   const index=r===0||r===1 ? Math.max(0,i-1) : i
-  return linkPerson(arr[index%arr.length])
+  return [linkPerson(arr[index%arr.length])]
  })
- if(i%6===0)team[1]={name:'示例前员工'+(i+1),type:'离职员工'}
- if(i%4===0)team[0]={name:'示例合作人'+(i+1),type:'外部人员'}
+ if(i%6===0)team[1].push(linkPerson(people[1][(i+2)%people[1].length]))
+ const writerKind=writerKinds[[1,0,2,0][i%4]]
+ if(isFreeWriter(writerKind,0))team[0]=[{name:'示例合作人'+(i+1),type:'外部人员'}]
+ else if(i===1)team[0].push(linkPerson(people[0][1]))
  return {id:720001+i,title:'示例剧本 '+String(i+1).padStart(2,'0'),team,
   category:['都市情感','悬疑推理','古装传奇','家庭喜剧'][i%4],
   kind:['改编小说','原创剧本','改编原创剧本'][i%3],
   ...(i%3===0?{bookId:String(880001+i),bookName:'示例原著'+(i+1),bookAuthor:'模拟作者'+(i+1),bookCp:'示例出版方01'}:{}),production:['真人剧','2D漫','3D漫','AI仿真人'][i%4],
   grade:['A','S','A+','B'][i%4],episodes:36+i%5*6,days:7+i%6,note:'',
-  writerKind:team[0].id?'内部编剧':'外部编剧',...mockAudit(i)}
+  writerKind,...mockAudit(i)}
 })
 const resolvePerson=(r,item)=>people[r].find(p=>p.id===item?.id)
 const personName=(r,item)=>resolvePerson(r,item)?.name||item.name
@@ -615,19 +783,20 @@ const matchesText=(value,q)=>String(value).toLowerCase().includes(q.trim().toLow
 function filteredWorks(){
  return works.filter(w=>Object.entries(filters).every(([key,q])=>{
   if(!q.trim())return true
-  if(key==='member')return w.team.some((item,r)=>{
+  if(key==='member')return w.team.some((items,r)=>items.some(item=>{
    const person=resolvePerson(r,item)
    return matchesText(person?personnelInfo(person):item.name,q)
-  })
-  if(key==='source')return w.team.some(item=>q==='manual'?!item.id:item.type===q)
+  }))
+  if(key==='source')return w.team.flat().some(item=>q==='manual'?!item.id:item.type===q)
   return matchesText(w[key],q)
  }))
 }
 function workRow(w,index){
  const names=teamOrder.map(r=>{
-  const item=w.team[r]
-  const tag=item.type?'<span class="source '+(item.type==='外部人员'?'external':'')+'">'+item.type+'</span>':''
-  return esc(personName(r,item))+tag
+  return w.team[r].map(item=>{
+   const tag=item.type?'<span class="source '+(item.type==='外部人员'?'external':'')+'">'+esc(item.type)+'</span>':''
+   return esc(personName(r,item))+tag
+  }).join(' / ')||'—'
  })
  return [index,w.id,esc(w.title),w.category,w.grade,w.episodes,...names,w.writerKind,w.updatedAt,
   '<button onclick="editWork('+w.id+')">修改</button>']
@@ -646,6 +815,9 @@ function updateSourceFields(){
 }
 workForm.addEventListener('change',event=>{
  if(event.target.name==='kind')updateSourceFields()
+ if(event.target.name==='writerKind'){
+  closePicker();el('workError').textContent='';teamOrder.forEach(drawRole)
+ }
 })
 const listArea=document.querySelector('article')
 let previousScroll
@@ -662,10 +834,13 @@ function editWork(id){
   }
  }
  updateSourceFields()
- draft=people.map((_,r)=>{
-  const item=editing?.team[r],member=resolvePerson(r,item)
-  return {manual:!!item&&!member,member,name:member?'':item?.name||'',type:item?.type||manualTypes[0]}
- })
+ const team=editing?editing.team.map(items=>items.slice()):people.map(()=>[])
+ let external=''
+ if(editing&&isFreeWriter(editing.writerKind,0)){
+  external=team[0].map(item=>item.name).join('/')
+  team[0]=[]
+ }
+ draft={team,external}
  el('teamRows').innerHTML=teamOrder.map(r=>'<div class="teamRow" id="team'+r+'"></div>').join('')
  teamOrder.forEach(drawRole)
  listArea.hidden=true
@@ -673,28 +848,58 @@ function editWork(id){
  workPage.querySelector('.workContent').scrollTop=0
 }
 function drawRole(r){
- const d=draft[r],p=d.member,roleName=roles[r],row=el('team'+r)
- const details=p?[p.staff||'ID '+p.id,groupName(p.group)].join(' · '):''
- const entry=d.manual?
-  '<input id="manual'+r+'" aria-label="'+roleName+'姓名" value="'+esc(d.name)+'" maxlength="30" placeholder="请输入姓名" required>'+
-  '<select id="type'+r+'" aria-label="'+roleName+'身份" required>'+manualTypes.map(t=>'<option '+(d.type===t?'selected':'')+'>'+t+'</option>').join('')+'</select>':
-  '<button type="button" id="pick'+r+'" class="pickButton" aria-label="选择'+roleName+'，'+esc(p?.name||'未选择')+'" aria-haspopup="listbox" aria-expanded="false" onclick="openPicker('+r+')">'+
-  (p?'<span>'+esc(p.name)+'</span><small class="personInfo">'+esc(details)+'</small>':'<span class="placeholder">请选择'+roleName+'</span>')+'</button>'
- row.innerHTML='<div class="roleTitle required">'+roleName+'</div><div class="personEntry">'+entry+'</div><button type="button" class="textAction" onclick="toggleEntry('+r+')">'+(d.manual?'名单选择':'手动录入')+'</button>'
- if(d.manual){
-  el('manual'+r).oninput=e=>{d.name=e.target.value;el('workError').textContent=''}
-  el('type'+r).onchange=e=>d.type=e.target.value
+ const label=roles[r],row=el('team'+r),kind=workForm.elements.writerKind.value
+ const required=roleRequired(kind,r)
+ row.innerHTML='<div class="roleTitle'+(required?' required':'')+'">'+label+'</div><div class="personEntry"></div>'
+ const entry=row.lastElementChild
+ if(isFreeWriter(kind,r)){
+  const input=document.createElement('input')
+  input.id='externalWriters'
+  input.setAttribute('aria-label','编剧姓名')
+  input.placeholder='请输入编剧署名，多人用 / 分隔'
+  input.value=draft.external
+  input.required=required
+  input.oninput=()=>{draft.external=input.value;el('workError').textContent=''}
+  entry.append(input)
+  return
  }
+ entry.innerHTML='<div class="pickButton" id="pick'+r+'" tabindex="0" role="button" aria-label="选择'+label+'（可多选）" aria-haspopup="listbox" aria-expanded="false"><div class="chips"></div></div>'
+ const trigger=entry.firstElementChild
+ trigger.onclick=()=>openPicker(r)
+ trigger.onkeydown=e=>{
+  if(e.target===trigger&&['Enter',' ','ArrowDown'].includes(e.key)){
+   e.preventDefault();openPicker(r)
+  }
+ }
+ drawTokens(r)
 }
-function toggleEntry(r,seed){
- closePicker()
- const d=draft[r]
- d.manual=!d.manual
- if(seed)d.name=seed
- el('workError').textContent=''
- drawRole(r)
- if(d.manual)el('manual'+r).focus()
- else openPicker(r)
+function drawTokens(r){
+ const box=el('pick'+r).firstElementChild
+ box.replaceChildren()
+ const items=draft.team[r]
+ if(!items.length){
+  box.innerHTML='<span class="placeholder">请选择'+roles[r]+'（可多选）</span>'
+ }
+ items.forEach((item,index)=>{
+  const p=resolvePerson(r,item)
+  const tag=document.createElement('span')
+  tag.className='personChip'+(p?'':' legacy')
+  tag.title=p?personnelInfo(p):'历史署名 · '+item.type
+  const text=document.createElement('span')
+  text.textContent=p?p.name+' · '+p.staff:item.name+' · '+item.type
+  const remove=document.createElement('button')
+  remove.type='button'
+  remove.textContent='×'
+  remove.setAttribute('aria-label','移除'+text.textContent)
+  remove.onclick=e=>{
+   e.stopPropagation();closePicker();items.splice(index,1);drawTokens(r);el('pick'+r).focus()
+  }
+  tag.append(text,remove);box.append(tag)
+ })
+ if(picking===r){
+  el('selectedCount').textContent='已选 '+items.length+' 人'
+  positionPicker()
+ }
 }
 function closePicker(restore=false){
  if(picking===null)return
@@ -722,7 +927,7 @@ function openPicker(r){
  lookup.placeholder='搜索姓名、笔名、工号或 ID'
  lookup.setAttribute('aria-label','搜索'+roles[r])
  picker.hidden=false
- positionPicker()
+ drawTokens(r)
  drawResults()
  lookup.focus({preventScroll:true})
 }
@@ -731,12 +936,11 @@ function drawResults(){
  results=people[r].filter(p=>matchesText(personnelInfo(p),q))
  el('candidates').innerHTML=results.map((p,i)=>{
   const info=[p.pen,p.staff||'ID '+p.id,groupName(p.group)].join(' · ')
-  return '<div role="option" aria-selected="'+(draft[r].member===p)+'" class="candidate" id="match'+i+'" title="'+esc(personnelInfo(p))+'" onclick="chooseMember('+i+')" onmousemove="highlightMember('+i+')"><span>'+esc(p.name)+'</span><small class="personInfo">'+esc(info)+'</small></div>'
- }).join('')||'<p>没有匹配的'+roles[r]+'，可在下方手动录入</p>'
- el('manualShortcut').textContent=q?'＋ 手动录入「'+q+'」':'＋ 手动录入名单外人员'
+  return '<div role="option" aria-selected="'+(draft.team[r].some(item=>item.id===p.id))+'" class="candidate" id="match'+i+'" title="'+esc(personnelInfo(p))+'" onclick="chooseMember('+i+')" onmousemove="highlightMember('+i+')"><span>'+esc(p.name)+'</span><small class="personInfo">'+esc(info)+'</small></div>'
+ }).join('')||'<p>没有匹配的'+roles[r]+'，请核对姓名或工号</p>'
  el('candidates').scrollTop=0
  highlight=-1
- highlightMember(results.length?Math.max(0,results.indexOf(draft[r].member)):-1,true)
+ highlightMember(results.length?0:-1,true)
 }
 function highlightMember(i,scroll=false){
  if(highlight>=0)el('match'+highlight)?.classList.remove('active')
@@ -748,14 +952,20 @@ function highlightMember(i,scroll=false){
  if(scroll)node.scrollIntoView({block:'nearest'})
 }
 function chooseMember(i){
- const r=picking
- draft[r].member=results[i]
- closePicker()
- drawRole(r)
- el('pick'+r).focus()
+ const r=picking,p=results[i],items=draft.team[r]
+ const index=items.findIndex(item=>item.id===p.id)
+ if(index<0)items.push(linkPerson(p))
+ else items.splice(index,1)
+ el('match'+i).setAttribute('aria-selected',String(index<0))
+ drawTokens(r)
+ if(index<0){const box=el('pick'+r).firstElementChild;box.scrollTop=box.scrollHeight}
+ lookup.focus({preventScroll:true})
  el('workError').textContent=''
 }
-el('manualShortcut').onclick=()=>toggleEntry(picking,lookup.value.trim())
+el('clearSelection').onclick=()=>{
+ draft.team[picking]=[]
+ drawTokens(picking);drawResults();lookup.focus({preventScroll:true})
+}
 el('candidates').onmousedown=e=>{if(e.target.closest('.candidate'))e.preventDefault()}
 lookup.oninput=drawResults
 lookup.onkeydown=e=>{
@@ -763,7 +973,6 @@ lookup.onkeydown=e=>{
  if(e.key==='Enter'){
   e.preventDefault()
   if(highlight>=0)chooseMember(highlight)
-  else el('manualShortcut').click()
  }else if(['ArrowDown','ArrowUp'].includes(e.key)&&results.length){
   e.preventDefault()
   highlightMember((highlight+(e.key==='ArrowDown'?1:-1)+results.length)%results.length,true)
@@ -799,13 +1008,14 @@ workForm.onsubmit=e=>{
  if(!values.title){el('workError').textContent='请填写剧本名称';workForm.elements.title.focus();return}
  const team=[]
  for(const r of teamOrder){
-  const d=draft[r]
-  if(d.manual){
-   if(!d.name.trim()){el('workError').textContent='请填写'+roles[r]+'姓名';el('manual'+r).focus();return}
-   team[r]={name:d.name.trim(),type:d.type}
-  }else{
-   if(!d.member){el('workError').textContent='请选择或手动录入'+roles[r];el('pick'+r).focus();return}
-   team[r]=linkPerson(d.member)
+  const external=isFreeWriter(values.writerKind,r)
+  const input=el(external?'externalWriters':'pick'+r)
+  try{
+   team[r]=external?splitPeople(draft.external).map(name=>({name,type:'外部人员'})):draft.team[r].slice()
+   if(roleRequired(values.writerKind,r)&&!team[r].length)throw Error(external?'请填写编剧姓名':'请选择'+roles[r])
+  }catch(err){
+   el('workError').textContent=external?'编剧署名中'+err.message:err.message
+   input.focus();return
   }
  }
  values.team=team
